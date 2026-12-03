@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create Category{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <div class="form">
+            <br><h2>Ajouter une catégorie</h2><br><br>
+	 
+            {{ form_start(form) }}
+            {{ form_row(form.name, {'attr': {'class': 'form form-control'}}) }}<br>
+            <input type='submit' value="Sauvegarder" class="btn btn-primary"/>
+            {{ form_end(form) }}
+        </div>
+    </div>
+    
+{% endblock %}

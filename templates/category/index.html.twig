@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Affichage_Categorie{% endblock %}
+
+{% block body %}
+
+    <div class="container"><br><br>
+        <h1>Categories</h1><br><br>
+        <table class="table">
+            <tr>
+                <th>id</th>
+                <th>nom de la categorie</th>
+                <th>action</th>
+            </tr>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.id }}</td>
+                    <td>{{ category.name }}</td>
+                    <td>
+                        <a class="btn btn-outline-primary" href="{{ path('app_category_update', {'id': category.id}) }}">Modifier</a>
+                        <a onclick="return confirm('Souhaitez-vous supprimer cette caatégorie ?')" class="btn btn-danger" href="{{ path('app_category_delete', {'id': category.id}) }}">Supprimer</a>
+                    </td>
+                </tr>
+            {% else %}
+                <p>Aucune categorie n'est afficher pour l'instant</td>
+            {% endfor %}
+        </table><br>
+    
+        <a class="btn btn-outline-primary" href="{{ path('app_category_create') }}">Ajouter</a>
+    
+    </div>
+
+{% endblock %}
