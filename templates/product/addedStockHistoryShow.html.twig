@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}added Stock History Show{% endblock %}
+{% block body %}
+    <div class="container"><br><br>
+        <h1>added Stock History Show</h1><br><br>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Quantity</th>
+                    <th>Date added</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for productAdded in productsAdded %}
+                    <tr>
+                        <td>{{ productAdded.id }}</td>
+                        <td>{{ productAdded.quantity }}</td>
+                        <td>{{ productAdded.createdAt|date('d-m-Y H:i:s') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a class="btn btn-primary" href="{{ path('app_product_index') }}">Back to list</a>
+    </div>
+{% endblock %}

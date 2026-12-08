@@ -11,9 +11,11 @@
             <thead>
                 <tr>
                     <th>Id</th>
+                    <th>Image</th>
                     <th>Name</th>
                     <th>Description</th>
                     <th>Price</th>
+                    <th>Stock</th>
                     <th>actions</th>
                 </tr>
             </thead>
@@ -21,9 +23,24 @@
                 {% for product in products %}
                     <tr>
                         <td>{{ product.id }}</td>
+                        <td>
+                            {% if product.image %}
+                                <img src="{{ asset('images/' ~ product.image) }}" alt="{{ product.name }}" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
+                            {% else %}
+                                <em>—</em>
+                            {% endif %}
+                        </td>
                         <td>{{ product.name }}</td>
                         <td>{{ product.description|slice(0, 125) }} ... </td>
                         <td>{{ product.price }}</td>
+
+                        <td>
+                            {% if product.stock > 0 %}
+                                {{ product.stock }}
+                            {% else %}
+                                <span style="color: red;">Out of Stock</span>
+                            {% endif %}
+                        </td>
                         <td>
                             <a class="btn btn-info" href="{{ path('app_product_show', {'id': product.id}) }}">show</a>
                             <a class="btn btn-warning" href="{{ path('app_product_edit', {'id': product.id}) }}">edit</a>
@@ -31,7 +48,7 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="5">no records found</td>
+                        <td colspan="6">no records found</td>
                     </tr>
                 {% endfor %}
             </tbody>

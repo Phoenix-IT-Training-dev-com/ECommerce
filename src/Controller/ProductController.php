@@ -3,13 +3,19 @@
 namespace App\Controller;
 
 use App\Entity\Product;
+use App\Entity\AddProductHistory;
+use App\Form\ProductUpdateType;
 use App\Form\ProductType;
+use App\Form\AddProductHistoryType;
 use App\Repository\ProductRepository;
+use App\Repository\AddProductHistoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/product')]
 final class ProductController extends AbstractController
@@ -23,16 +29,47 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/new', name: 'app_product_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         $product = new Product();
         $form = $this->createForm(ProductType::class, $product);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            $image = $form->get('image')->getData();
+
+            // this condition is needed because the 'image' field is not required
+            if ($image) {
+                $originalFilename = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
+                $safeFilename = $slugger->slug($originalFilename);
+                $newFilename = $safeFilename . '-' . uniqid() . '.' . $image->guessExtension();
+
+                try {
+                    $image->move(
+                        $this->getParameter('images_directory'),
+                        $newFilename
+                    );
+                } catch (FileException $exception) {
+                    // ... handle exception if something happens during file upload
+                    $this->addFlash('error', 'Your image has not been uploaded');
+                }
+                $product->setImage($newFilename);
+            }
+
+            // Add product history
+            $stockHistory = new AddProductHistory();
+            $stockHistory->setQuantity($product->getStock());
+            $stockHistory->setProduct($product);
+            $stockHistory->setCreateAt(new \DateTimeImmutable());
+
+            $entityManager->persist($stockHistory);
+
             $entityManager->persist($product);
             $entityManager->flush();
+
             $this->addFlash('success', 'Your product has been successfully created');
+
             return $this->redirectToRoute('app_product_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -41,6 +78,8 @@ final class ProductController extends AbstractController
             'form' => $form,
         ]);
     }
+
+
 
     #[Route('/{id}', name: 'app_product_show', methods: ['GET'])]
     public function show(Product $product): Response
@@ -51,13 +90,36 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_product_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Product $product, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Product $product, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
-        $form = $this->createForm(ProductType::class, $product);
+        $form = $this->createForm(ProductUpdateType::class, $product);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            $image = $form->get('image')->getData();
+
+            // this condition is needed because the 'image' field is not required
+            if ($image) {
+                $originalFilename = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
+                $safeFilename = $slugger->slug($originalFilename);
+                $newFilename = $safeFilename . '-' . uniqid() . '.' . $image->guessExtension();
+
+                try {
+                    $image->move(
+                        $this->getParameter('images_directory'),
+                        $newFilename
+                    );
+                } catch (FileException $exception) {
+                    // ... handle exception if something happens during file upload
+                    $this->addFlash('error', 'Your image has not been uploaded');
+                }
+                $product->setImage($newFilename);
+            }
+
+
             $entityManager->flush();
+
             $this->addFlash('success', 'Your product has been successfully updated');
 
             return $this->redirectToRoute('app_product_index', [], Response::HTTP_SEE_OTHER);
@@ -74,10 +136,60 @@ final class ProductController extends AbstractController
     {
         if ($this->isCsrfTokenValid('delete' . $product->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($product);
-            $entityManager->flush();
             $this->addFlash('danger', 'Your product has been delete');
+            $entityManager->flush();
         }
 
         return $this->redirectToRoute('app_product_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+
+    #[Route('/add/product/{id}/stock', name: 'app_product_add_stock', methods: ['GET', 'POST'])]
+    public function addStock(EntityManagerInterface $entityManager, Request $request, ProductRepository $productRepository, int $id): Response
+    {
+        $addStock = new AddProductHistory();
+        $form = $this->createForm(AddProductHistoryType::class, $addStock);
+        $form->handleRequest($request);
+
+        $product = $productRepository->find($id);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            if ($addStock->getQuantity() > 0) {
+                $newQuantity = $product->getStock() + $addStock->getQuantity();
+                $product->setStock($newQuantity);
+
+                $addStock->setCreateAt(new \DateTimeImmutable());
+                $addStock->setProduct($product);
+
+
+                $entityManager->persist($addStock);
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Your stock has been successfully updated');
+
+                return $this->redirectToRoute('app_product_index');
+            } else {
+                $this->addFlash('danger', 'Your stock has not been updated because it is below 0');
+                return $this->redirectToRoute('app_product_add_stock', ['id' => $product->getId()]);
+            }
+        }
+
+        return $this->render('product/add_stock.html.twig', [
+            'form' => $form->createView(),
+            'product' => $product,
+        ]);
+    }
+
+    #[Route('/add/product/{id}/stock/history', name: 'app_product_add_stock_history', methods: ['GET'])]
+    public function productAddStockHistory(ProductRepository $productRepository, int $id, AddProductHistoryRepository $addProductHistoryRepository): Response
+    {
+        $product = $productRepository->find($id);
+        $productAddedHistory = $addProductHistoryRepository->findBy(['product' => $product], ['id' => 'DESC']);
+
+
+        return $this->render('product/addedStockHistoryShow.html.twig', [
+            'productsAdded' => $productAddedHistory,
+        ]);
     }
 }
