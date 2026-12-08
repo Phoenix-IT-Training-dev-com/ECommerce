@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add stock{% endblock %}
+
+{% block body %}
+    <div class="container"><br><br>
+        <h1>Add stock for : {{ product.name }}</h1><br><br>
+
+        {% include 'layouts/_flash_message.html.twig' %}
+
+        {{ form_start(form) }}
+        {{ form_row(form.quantity, {attr: {'class': 'form form-control', 'placeholder': "Add a quantity"}}) }}<br>
+
+        <button class="btn btn-success">{{ button_label|default('Save') }}</button><br><br>
+        {{ form_end(form) }}
+
+    </div>
+{% endblock %}

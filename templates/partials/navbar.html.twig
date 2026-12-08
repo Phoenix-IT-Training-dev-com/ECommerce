@@ -1,36 +1,51 @@
 <nav class="navbar navbar-expand-lg bg-body-tertiary" data-bs-theme="light">
     <div class="container">
-        <a class="navbar-brand" href="#">E-Commerce</a>
+        <a class="navbar-brand" href="{{ path('app_home_page') }}">E-Commerce</a>
 
-        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-        {% if is_granted("ROLE_ADMIN") %}
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Administration
-                </a>
-                <ul class="dropdown-menu">
-                    <li>
-                        <a class="dropdown-item" href="{{ path('app_category') }}">Categories</a>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="{{ path('app_home_page') }}">Home</a>
+                </li>
+
+                {% if is_granted("ROLE_ADMIN") %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Administration
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_category') }}">Categories</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_category_create') }}">Add a new category</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_sub_category_index') }}">Sub categories</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_sub_category_new') }}">Add a new sub category</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_product_index') }}">Products</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_product_new') }}">Add a new product</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_user') }}">Users</a>
+                            </li>
+                        </ul>
                     </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ path('app_category_create') }}">Add a new catgory</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ path('app_sub_category_index') }}">Add a new sub catgory</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ path('app_product_index') }}">Products</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ path('app_product_index') }}">Add a new product</a>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <a class="dropdown-item" href="{{ path('app_user') }}">Users</a>
-                    </li>
-                </ul>
-            </li>
-        {% endif %}
-    
-      
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

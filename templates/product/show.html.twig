@@ -3,9 +3,8 @@
 {% block title %}Product{% endblock %}
 
 {% block body %}
-    <div class="container">
-
-        <h1>Product</h1>
+    <div class="container"><br><br>
+        <h1>Product</h1><br><br>
 
         <table class="table">
             <tbody>
@@ -28,10 +27,12 @@
             </tbody>
         </table>
 
-        <a class=" btn btn-primary" href="{{ path('app_product_index') }}">back to list</a>
+        <a class="btn btn-primary" href="{{ path('app_product_index') }}">Back to list</a>
 
-        <a class="btn btn-warning" href="{{ path('app_product_edit', {'id': product.id}) }}">edit</a><br>
-        <br>
+        <a class="btn btn-success" href="{{ path('app_product_edit', {'id': product.id}) }}">Edit</a>
+
+        <a class="btn btn-danger" href="{{ path('app_product_add_stock_history', {'id': product.id}) }}">Stock history</a><br><br>
+    
         {{ include('product/_delete_form.html.twig') }}
     </div>
 {% endblock %}

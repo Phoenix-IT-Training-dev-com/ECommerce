@@ -1,7 +1,18 @@
 {{ form_start(form) }}
-   {{ form_row(form.name,{attr:{'class':'form form-control','placeholder':"Product"}}) }}<br>
-{{ form_row(form.description,{attr:{'class':'form form-control','placeholder':"Description"}}) }}<br>
-{{ form_row(form.price,{attr:{'class':'form form-control','placeholder':"Price"}}) }}<br>
-{{ form_row(form.subCategories,{attr:{'class':'form form-control','placeholder':"SubCategories"}}) }}<br><br>
-    <button class="btn btn-success">{{ button_label|default('Save') }}</button>
+
+{{ form_row(form.name, {attr: {'class': 'form form-control', 'placeholder': "Product"}}) }}<br>
+{{ form_row(form.description, {attr: {'class': 'form form-control', 'placeholder': "Description"}}) }}<br>
+{{ form_row(form.price, {attr: {'class': 'form form-control', 'placeholder': "Price"}}) }}<br>
+
+{% if button_label == "update" %}//enlever(==) et mettre le symbole de différence( ≠ ) ici 
+    {{ form_row(form.stock, {attr: {'class': 'form form-control', 'placeholder': "Enter stock value"}}) }}<br>
+{% endif %}
+{% if button_label == "Add" %}
+    {{ form_row(form.stock, {attr: {'class': 'form form-control', 'placeholder': "Enter stock value"}}) }}<br>
+{% endif %}
+
+{{ form_row(form.subCategories, {attr: {'class': 'form form-control', 'placeholder': "SubCategories"}}) }}<br>
+{{ form_row(form.image, {attr: {'class': 'form form-control', 'placeholder': "Image"}}) }}<br><br>
+
+<button class="btn btn-success">{{ button_label|default('Save') }}</button><br><br>
 {{ form_end(form) }}
